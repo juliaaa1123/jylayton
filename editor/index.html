@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website editor · jylayton.com</title>
+<meta name="claude:search" content="A private visual editor for a personal portfolio website. Click text to rewrite it, swap or reorder photos, hide or duplicate sections, then export the finished site as a zip for hosting. Works like a simple website builder or CMS with live preview.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="text/plain" id="site-head">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julia Layton · Designer, Artist, Engineer &amp; AI Builder</title>
+<meta name="description" content="Julia Layton (J.Y. Layton) is a designer, artist, engineer, and AI builder in Los Angeles. Antsy, Sundaze, studio work, and commissions.">
+<meta property="og:title" content="Julia Layton · Designer, Artist, Engineer & AI Builder">
+<meta property="og:description" content="I turn ideas into things people can hold.">
+<meta property="og:image" content="img/antsy_hero.jpg">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</script>
+<style id="site-css">
+:root{
+  --bg:#EBEAEB; --paper:#F4F3F4; --ink:#383838; --muted:#6E6A66; --line:#D2CFD1; --seal:#B33A3A; --band:#5C5751; --deep:#383838;
+  --max:1240px; --pad:clamp(20px,4vw,48px);
+  --sans:"Epilogue",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; --display:"Anton",Impact,"Arial Narrow",sans-serif;
+  --serif:"Epilogue",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:rgba(235,234,235,.94);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.site.scrolled{border-bottom-color:var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{text-decoration:none;display:flex;align-items:center}
+.brand img{height:40px;width:auto}
+.brand .wm{font:400 22px var(--display);text-transform:uppercase;letter-spacing:.02em}
+.seal{display:inline-grid;place-items:center;width:26px;height:26px;border:1.5px solid var(--seal);color:var(--seal);font-size:14px;font-weight:500;letter-spacing:0}
+nav.main{display:flex;gap:28px}
+nav.main a{text-decoration:none;font-size:14px;letter-spacing:0;font-weight:400;color:var(--ink);padding:6px 0;border-bottom:1.5px solid transparent}
+nav.main a:hover,nav.main a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.menu-btn{display:none;background:none;border:0;font:600 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+
+/* type */
+.eyebrow{font-size:15px;letter-spacing:0;font-weight:400;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:0;line-height:1.02}
+h1{font-size:clamp(52px,9vw,140px);text-transform:uppercase;line-height:.98}
+h2{font-size:clamp(34px,4.4vw,56px);text-transform:uppercase}
+h3{font-size:clamp(20px,2vw,24px);text-transform:uppercase;letter-spacing:.01em}
+.serif{font-family:var(--sans);font-weight:300;font-style:normal;letter-spacing:0;text-transform:none}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.55;max-width:640px}
+p+p{margin-top:1em}
+.muted{color:var(--muted)}
+.cap{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.tag{display:inline-block;font-size:13px;font-weight:500;border:1.5px solid currentColor;padding:5px 12px;border-radius:999px;text-decoration:none}
+.tag.red{border-color:var(--seal);color:var(--seal)}
+
+/* layout */
+section{padding:clamp(56px,8vw,110px) 0}
+.rule{border:0;border-top:1px solid var(--line)}
+.grid{display:grid;gap:clamp(14px,1.8vw,22px)}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,72px);align-items:start}
+.split.rev{grid-template-columns:7fr 5fr}
+.stack>*+*{margin-top:22px}
+.card{background:#fff;padding:clamp(10px,1.4vw,18px)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13px;border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+.meta dt{font-weight:600;font-size:13px}
+.meta dd{color:var(--muted)}
+
+/* pages */
+.page{display:none;animation:fade .35s ease}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* home */
+.hero{padding-top:clamp(48px,7vw,96px)}
+.hero .lede{margin-top:28px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:clamp(14px,1.8vw,22px);margin-top:clamp(40px,6vw,72px)}
+.tile{text-decoration:none;display:block;position:relative;overflow:hidden}
+.tile .img{aspect-ratio:4/5;overflow:hidden}
+.tile .img img{height:100%;object-fit:cover;transition:transform .6s ease}
+.tile:hover .img img{transform:scale(1.035)}
+.tile .lbl{display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 0;background:var(--bg)}
+.tile .lbl b{font:400 24px var(--display);text-transform:uppercase}
+.tile .lbl span{font-size:12.5px;color:var(--muted)}
+.more{display:flex;gap:clamp(14px,1.8vw,22px);margin-top:22px}
+.more a{flex:1;text-decoration:none;border-top:1.5px solid var(--ink);padding-top:12px;display:flex;justify-content:space-between;align-items:baseline;font:400 22px var(--display);text-transform:uppercase}
+.more a span{color:var(--muted);font:400 14px var(--sans);text-transform:none}
+.press{display:flex;flex-direction:column;gap:0;font-family:var(--display);font-size:clamp(34px,4.6vw,64px);text-transform:uppercase;line-height:1.08;margin-top:18px}
+
+/* case study */
+.cs-head{padding-top:clamp(48px,7vw,96px)}
+.cs-head .lede{margin-top:22px}
+.cs-hero{margin-top:clamp(32px,5vw,56px)}
+.num{font-family:var(--display);font-size:clamp(50px,5.4vw,76px);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;border-top:1px solid var(--line);padding-top:24px}
+.stats p{font-size:13px;color:var(--muted);margin-top:6px}
+.film{position:relative;display:block;text-decoration:none}
+.film .img{aspect-ratio:9/16;overflow:hidden;background:#ccc}
+.film .img img{height:100%;object-fit:cover}
+.film .play{position:absolute;top:14px;left:14px;background:rgba(17,17,17,.78);color:#fff;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;padding:6px 10px}
+.film h3{margin-top:14px;font-size:26px}
+.arrow{display:grid;place-items:center;font-size:22px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 28px 1fr;gap:10px;align-items:center}
+.next{display:flex;justify-content:space-between;align-items:center;text-decoration:none;border-top:1.5px solid var(--ink);padding:22px 0 0;margin-top:clamp(56px,8vw,96px)}
+.next b{font:400 clamp(26px,3.4vw,44px) var(--display);text-transform:uppercase}
+.next span{font-size:15px;color:var(--muted)}
+
+/* about */
+.edu{display:grid;gap:18px;margin-top:20px}
+.edu div{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.edu img{max-height:34px;max-width:110px;width:auto;object-fit:contain;object-position:left center}
+.edu b{display:block;font-size:15px;font-weight:600}
+.edu span{font-size:13px;color:var(--muted)}
+
+footer{background:var(--deep);color:#fff;padding:clamp(48px,7vw,90px) 0 40px}
+footer .eyebrow,footer small,footer .muted{color:#cfcac4!important}
+.dark{background:var(--band);color:#fff}
+.dark .eyebrow,.dark .cap,.dark .muted,.dark .meta dd{color:#e2ddd7}
+.dark .meta{border-top-color:rgba(255,255,255,.25)}
+.dark .rule{border-color:rgba(255,255,255,.25)}
+h2.ul{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.foot h2{font-size:clamp(34px,5vw,64px)}
+.foot a.mail{font-size:clamp(18px,2vw,24px);text-decoration:none;border-bottom:1px solid;color:#fff}
+.foot small{display:block;margin-top:34px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+
+@media (max-width:900px){
+  nav.main{display:none;position:absolute;top:68px;left:0;right:0;background:var(--bg);flex-direction:column;gap:0;padding:8px var(--pad) 20px;border-bottom:1px solid var(--line)}
+  nav.main.open{display:flex}
+  nav.main a{padding:12px 0;border-bottom:1px solid var(--line)}
+  .menu-btn{display:block}
+  .tiles,.g3,.g4,.split,.split.rev{grid-template-columns:1fr}
+  .g4.keep2{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr}
+  .more{flex-direction:column}
+}
+</style>
+<style>
+/* editor chrome (not exported) */
+body.ed-on #site [contenteditable]{outline:1px dashed transparent;outline-offset:3px;cursor:text}
+body.ed-on #site [contenteditable]:hover{outline-color:#8a8a84}
+body.ed-on #site [contenteditable]:focus{outline:2px solid #2f6fdf;background:rgba(47,111,223,.05)}
+body.ed-on #site img{cursor:pointer}
+body.ed-on #site img:hover{outline:3px solid #2f6fdf;outline-offset:-3px}
+body.ed-on #site section:hover{box-shadow:inset 0 0 0 1px rgba(47,111,223,.35)}
+#site section[data-hidden]{display:none}
+body.ed-on #site section[data-hidden]{display:block;opacity:.35;position:relative}
+body.ed-on #site section[data-hidden]::before{content:"Hidden on the live site";position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#111;color:#fff;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;z-index:3}
+body{padding-bottom:84px}
+#ed-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:6px;background:#111;color:#fff;padding:8px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:500 13px/1 var(--sans);max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
+#ed-bar button,.ed-tools button{font:600 13px var(--sans);border:0;border-radius:9px;padding:0 14px;height:40px;cursor:pointer;background:#2a2a2a;color:#fff}
+#ed-bar button:hover:not(:disabled),.ed-tools button:hover{background:#3a3a3a}
+#ed-bar button:disabled{opacity:.4;cursor:default}
+#ed-bar #ed-mode{background:#2f6fdf}
+#ed-bar #ed-mode[aria-pressed=true]{background:#fff;color:#111}
+#ed-bar #ed-export{background:#B33A3A}
+#ed-status{color:#bdbdb6;padding:0 10px;min-width:150px;font-size:12.5px}
+#ed-reset-confirm{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:101;background:#fff;color:#111;border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px var(--sans);max-width:340px}
+#ed-reset-confirm p{margin-bottom:12px}
+#ed-reset-confirm button{font:600 13px var(--sans);border:0;border-radius:8px;height:38px;padding:0 14px;cursor:pointer;margin-right:6px}
+.ed-tools{position:absolute;z-index:90;display:flex;gap:4px;background:#111;padding:5px;border-radius:11px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ed-tools button{height:34px;padding:0 10px;font-size:12px}
+body.ed-on #site section.ed-target{box-shadow:inset 0 0 0 2px rgba(47,111,223,.6)}
+body.ed-on #site img.ed-target{outline:3px solid #2f6fdf;outline-offset:-3px}
+.ed-grip{display:grid;place-items:center;width:28px;color:#bdbdb6;cursor:grab;font-size:16px;user-select:none;touch-action:none;border-radius:8px}
+.ed-grip:hover{background:#2a2a2a;color:#fff}
+.ed-tools[data-pinned]{position:fixed;outline:2px solid #2f6fdf}
+.ed-tools[data-pinned] .ed-grip{color:#7fa8ff}
+#ed-linktools input{font:14px var(--sans);height:34px;border:0;border-radius:8px;padding:0 10px;width:min(320px,60vw)}
+#ed-help{position:fixed;top:80px;right:16px;z-index:60;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);font:13px/1.5 var(--sans);max-width:280px;display:none}
+body.ed-on:not(.ed-nohelp) #ed-help{display:block}
+#ed-help-x{float:right;border:0;background:#eee;border-radius:6px;font:600 11px var(--sans);padding:5px 8px;cursor:pointer;margin:-4px -6px 6px 8px}
+#ed-help b{display:block;margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+@media (max-width:900px){#ed-help{display:none!important}}
+</style>
+</head>
+<body>
+<div id="site">
+
+<header class="site" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="J.Y. Layton, home"><img src="img/logo.png" alt="J.Y. Layton" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'wm',textContent:'J.Y. Layton'}))"></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="main" id="nav">
+      <a href="#antsy">Antsy</a>
+      <a href="#sundaze">Sundaze</a>
+      <a href="#studio">Studio Work</a>
+      <a href="#commissions">Commissions</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== HOME ===================== -->
+<div class="page" data-page="home">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Los Angeles · レイトン珠里亜</p>
+      <h1 style="margin-top:18px">Designer, artist,<br>engineer &amp; <span class="serif">AI creative</span></h1>
+      <p class="lede">I turn ideas into things people can hold: hand-painted luxury goods, a wearable tech brand, and now a 3D-printed product brought to life with AI film, imagery, and tools.</p>
+
+      <div class="tiles">
+        <a class="tile" href="#antsy">
+          <div class="img"><img src="img/antsy_hero.jpg" alt="The Antsy bait station, retail box and gel on blue satin"></div>
+          <div class="lbl"><b>Antsy</b><span>Product, brand &amp; AI film</span></div>
+        </a>
+        <a class="tile" href="#sundaze">
+          <div class="img"><img src="img/sz_flir.jpg" alt="Sundaze heated shorts with a thermal camera view of the heated panel"></div>
+          <div class="lbl"><b>Sundaze</b><span>Wearable tech</span></div>
+        </a>
+        <a class="tile" href="#studio">
+          <div class="img"><img src="img/flamingos.jpg" alt="Flamingos and the Palace, oil on canvas"></div>
+          <div class="lbl"><b>Studio Work</b><span>Paintings &amp; fashion</span></div>
+        </a>
+      </div>
+      <div class="more">
+        <a href="#commissions">Commissions <span>Goyard · Victoria's Secret</span></a>
+        <a href="#about">About <span>Background &amp; contact</span></a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Selected recognition</p>
+        <div class="press"><span>Vogue Italia</span><span>Goyard</span><span>Victoria's Secret</span><span>Luz Art Gallery</span><span>Target.com</span></div>
+      </div>
+      <div>
+        <p class="lede">Trained in chemical engineering and fashion design, I work where how something is made meets how it makes people feel. My newest work uses AI as a production partner, while the hand-made work underneath it is where the taste comes from.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== ANTSY ===================== -->
+<div class="page" data-page="antsy">
+  <section class="cs-head">
+    <div class="wrap">
+      <p class="eyebrow">Featured · 2026 – Present</p>
+      <h1 style="margin-top:16px">Antsy</h1>
+      <p class="lede"><span class="serif" style="font-size:1.25em">Pest control with excellent manners.</span><br>An ant bait brand I am building from scratch. I engineered the refillable bait vessel, built the retro brand world, made the brand films with AI, and directed AI to build the storefront.</p>
+      <p style="margin-top:18px"><a href="https://getantsy.co/" target="_blank" rel="noopener" class="tag">Visit getantsy.co ↗</a></p>
+      <div class="cs-hero"><img src="img/antsy_hero.jpg" alt="The Antsy Bundle: vessel, retail box and bait gel on blue satin"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">01 · Engineer</p>
+        <h2 style="margin-top:12px">Engineering the vessel</h2>
+        <p style="margin-top:20px">A refillable, two-part bait station. I modeled it from scratch in Blender, then rebuilt it in Autodesk Fusion. The final dome snaps onto the base with two squeeze buckle tabs, which I designed with Claude directly in Autodesk Fusion.</p>
+        <p class="muted">Assembled: 90 mm wide × 84 mm deep × 59.6 mm tall.</p>
+        <dl class="meta"><dt>Role</dt><dd>Product designer &amp; engineer</dd><dt>Tools</dt><dd>Blender, Autodesk Fusion, 3D printing, Claude</dd></dl>
+      </div>
+      <div class="stack">
+        <div class="grid g2">
+          <div><div class="card"><img src="img/v_assembled.jpg" alt="Assembled bait station, perspective"></div><p class="cap">Assembled, perspective</p></div>
+          <div><div class="card"><img src="img/v_front.jpg" alt="Front view with dimensions"></div><p class="cap">Front view, dimensions in mm</p></div>
+        </div>
+        <div class="grid g3">
+          <div><div class="card"><img src="img/v_dome.jpg" alt="Lattice dome lid"></div><p class="cap">Dome: lattice lid</p></div>
+          <div><div class="card"><img src="img/v_base.jpg" alt="Base with spool post and buckle catches"></div><p class="cap">Base: buckle catches</p></div>
+          <div><div class="card"><img src="img/v_top.jpg" alt="Top view"></div><p class="cap">Top view</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <div class="wrap split rev">
+      <div><img src="img/box_photo.jpg" alt="Antsy retail box"></div>
+      <div>
+        <p class="eyebrow">02 · Designer &amp; artist</p>
+        <h2 style="margin-top:12px">Brand world</h2>
+        <p style="margin-top:20px">Antsy's world is built on early 80s print ads and interiors: serif headlines, long body copy, real photography, monochrome rooms, glass block, and plush carpet. The packaging carries that era onto the shelf, with a deadpan, well-dressed voice: the ants are dinner guests who don't leave.</p>
+        <dl class="meta"><dt>Role</dt><dd>Founder &amp; creative director</dd><dt>Tools</dt><dd>Higgsfield, Claude</dd></dl>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="eyebrow">03 · AI builder</p>
+          <h2 style="margin-top:12px">AI films</h2>
+        </div>
+        <p class="lede" style="font-size:17px">Three short films I wrote, directed, and edited, with every shot generated by AI. I designed each character from a single hero image, turned it into a character sheet to keep faces consistent across scenes, and created the voices in ElevenLabs.</p>
+      </div>
+      <div class="grid g3" style="margin-top:40px">
+        <a class="film" href="https://www.instagram.com/reel/Dfvns79gFkp/" target="_blank" rel="noopener">
+          <div class="img"><img src="img/film_poster.jpg" alt="Still from the Antsy brand film"></div><span class="play">▶ Watch</span>
+          <h3>Brand film</h3><p class="cap">15 seconds: candlelight, a silver tray, and a trail of ants.</p></a>
+        <a class="film" href="https://www.instagram.com/reel/DfxqAA8yM1E/" target="_blank" rel="noopener">
+          <div class="img"><img src="img/gettingready_still.jpg" alt="Still from Getting Ready"></div><span class="play">▶ Watch</span>
+          <h3>Getting ready</h3><p class="cap">A couple, a mansion, and a trail of ants. About 40 seconds.</p></a>
+        <a class="film" href="https://www.instagram.com/reel/DfyOrJeglAw/" target="_blank" rel="noopener">
+          <div class="img"><img src="img/scientist.jpg" alt="Still from How Antsy Works"></div><span class="play">▶ Watch</span>
+          <h3>How Antsy works</h3><p class="cap">A scientist in red and animated watercolor illustrations.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">Behind the AI</p>
+      <p class="lede" style="margin-top:12px;font-size:17px">AI film tends to drift: faces, rooms, and products change from shot to shot. I keep them consistent by turning each character into a reference sheet, building every location, and locking the first and last frame of each shot so the product always looks right.</p>
+      <div class="grid g4 keep2" style="margin-top:32px">
+        <div><img src="img/woman.jpg" alt="The woman in red"><p class="cap">Start: the woman in red</p></div>
+        <div><img src="img/woman_sheet.jpg" alt="Character sheet for the woman in red"><p class="cap">Character sheet</p></div>
+        <div><img src="img/man.jpg" alt="The man"><p class="cap">Start: the man</p></div>
+        <div><img src="img/man_sheet.jpg" alt="Character sheet for the man"><p class="cap">Character sheet</p></div>
+      </div>
+      <div class="grid g2" style="margin-top:22px">
+        <div><img src="img/house1.jpg" alt="The hillside house at dusk"><p class="cap">Location: the hillside house</p></div>
+        <div><img src="img/house2.jpg" alt="The kitchen at dusk"><p class="cap">Set: the kitchen at dusk</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="eyebrow">04 · AI builder &amp; designer</p>
+          <h2 style="margin-top:12px">The storefront</h2>
+        </div>
+        <div>
+          <p>A custom Shopify theme, built by directing Claude, and written straight into the store.</p>
+          <dl class="meta"><dt>Role</dt><dd>Designer &amp; art director</dd><dt>Tools</dt><dd>Shopify, Claude (Shopify connector)</dd></dl>
+        </div>
+      </div>
+      <div class="grid g3" style="margin-top:40px">
+        <div><img src="img/store_hero.jpg" alt="Antsy storefront home page hero"><p class="cap">Home page hero</p></div>
+        <div><img src="img/store_fieldnotes.jpg" alt="Field Notes section"><p class="cap">Field Notes: how it works</p></div>
+        <div><img src="img/store_collection.jpg" alt="The Antsy Collection"><p class="cap">The Antsy Collection</p></div>
+      </div>
+      <a class="next" href="#sundaze"><span>Next project</span><b>Sundaze →</b></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== SUNDAZE ===================== -->
+<div class="page" data-page="sundaze">
+  <section class="cs-head">
+    <div class="wrap">
+      <p class="eyebrow">Sundaze Heated Shorts · 2022 – Present</p>
+      <h1 style="margin-top:16px">Sundaze</h1>
+      <p style="margin-top:16px"><span class="tag red">Pre-AI</span></p>
+      <p class="lede">A wearable heat-therapy brand for menstrual pain relief. I co-founded Sundaze and led product, packaging, and brand design, including the engineering: heating elements built to survive repeated washing, and a battery placed so it disappears under clothes.</p>
+      <div class="stats" style="margin-top:40px">
+        <div><div class="num">$150K</div><p>raised in grants and investment</p></div>
+        <div><div class="num">200+</div><p>customer interviews</p></div>
+        <div><div class="num">2</div><p>national retailers online: Target.com and Uncommon Goods</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div><img src="img/sz_flir.jpg" alt="Thermal camera view of the heated panel"><p class="cap">Thermal camera view of the heated panel</p></div>
+      <div class="stack">
+        <p class="eyebrow">Product and engineering</p>
+        <div class="card"><img src="img/sz_cad.jpg" alt="CAD of the shorts with labeled features"></div>
+        <p class="cap">CAD: on/off button, battery pocket, 3 heat settings, gusset</p>
+        <p class="muted" style="font-size:14px">Y Combinator Build Sprint · FedEx Small Business Grant Top 100 · Hello Alice American Dream Innovator Award · UCSD StartR Demo Day, 1st Place and Audience Choice</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="grid g3">
+        <img src="img/sz_worn.jpg" alt="Sundaze shorts worn">
+        <img src="img/sz_hands.jpg" alt="Sundaze detail">
+        <img src="img/sz_pack.jpg" alt="Sundaze packaging">
+      </div>
+      <div style="margin-top:22px"><img src="img/sz_site.jpg" alt="The Sundaze website with retail and press logos"><p class="cap">betteronsundaze.com</p></div>
+      <a class="next" href="#studio"><span>Next</span><b>Studio Work →</b></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== STUDIO ===================== -->
+<div class="page" data-page="studio">
+  
+
+  <section class="cs-head">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">J.Y. Layton · Studio work</p>
+        <h1 style="margin-top:16px;font-size:clamp(40px,6vw,84px)">Studio work</h1>
+        <p style="margin-top:16px"><span class="tag red">Made by hand</span></p>
+      </div>
+      <p class="lede" style="margin-top:8px">My creative practice explores memory, texture, and the tension between structure and softness. My garments, paintings, and textile works draw from dreams, nostalgia, and internal landscapes, forming a world where emotion is translated through color, material, and form.</p>
+    </div>
+  </section><section style="padding-top:0" class="">
+    <div class="wrap">
+      <p class="eyebrow">I · Postcards from the Pink Palace</p>
+      <p class="muted" style="margin-top:8px;max-width:620px">A pastel world of flamingos, pearls, palm shade, and slow afternoons that never quite end. The paintings came first. The swimwear followed.</p>
+      <div class="grid g3" style="margin-top:28px">
+        <div><img src="img/flamingos.jpg" alt="Flamingos and the Palace"><p class="cap">Flamingos and the Palace · oil on canvas</p></div>
+        <div><img src="img/fido.jpg" alt="Let's Go Fido, We're Almost There" class=""><p class="cap">Let's Go Fido, We're Almost There · oil on canvas</p></div>
+        <div class="stack">
+          <div><img src="img/cheeseburger.jpg" alt="As Happy As A Cheeseburger" class=""><p class="cap">As Happy As A Cheeseburger · oil on canvas · 30 × 24 in</p></div>
+          <div><img src="img/pineapple.jpg" alt="Jelly Rose swimwear"><p class="cap">Jelly Rose · Los Angeles · swimwear, 2016</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow">II · Soft Architecture</p>
+      <p class="muted" style="margin-top:8px;max-width:620px">Structure and softness, held in the same form. Tubes, knots, ladders, and ruffles move from canvas into cloth.</p>
+      <div class="grid" style="grid-template-columns:2fr 1fr;margin-top:28px">
+        <div><img src="img/understanding.jpg" alt="Understanding"><p class="cap">Understanding · oil on canvas</p></div>
+        <div class="stack">
+          <div><img src="img/blue_gold.jpg" alt="Untitled, gold leaf"><p class="cap">Untitled, gold leaf and 珠 seal</p></div>
+          <div><img src="img/organic2.jpg" alt="Untitled"><p class="cap">Untitled</p></div>
+        </div>
+      </div>
+      <div class="grid g3" style="margin-top:22px">
+        <div><img src="img/tulle.jpg" alt="Tiered organza and tulle skirt"><p class="cap">Tiered organza and tulle skirt with rosettes</p></div>
+        <div class="stack">
+          <div><img src="img/silk_full.jpg" alt="Hand-painted silk dress"><p class="cap">Hand-painted silk dress</p></div>
+          <div><img src="img/silk_detail.jpg" alt="Silk dress detail"><p class="cap">Detail: painted panels, beading, velvet trim</p></div>
+        </div>
+        <div><img src="img/luz_main.jpg" alt="Exhibition at Luz Art Gallery"><p class="cap">Luz Art Gallery, West Hollywood</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Editorial</p>
+        <h2 style="margin-top:12px">Vogue Italia</h2>
+        <p style="margin-top:18px">Original fashion design featured in Vogue Italia: garment and styling created and shot as a fully realized creative concept.</p>
+      </div>
+      <div class="grid g2">
+        <img src="img/vogue1.jpg" alt="Vogue Italia feature, image 1">
+        <img src="img/vogue2.jpg" alt="Vogue Italia feature, image 2">
+      </div>
+    </div>
+    <div class="wrap"><a class="next" href="#commissions"><span>Next</span><b>Commissions →</b></a></div>
+  </section>
+</div>
+
+<!-- ===================== COMMISSIONS ===================== -->
+<div class="page" data-page="commissions">
+  <section class="cs-head">
+    <div class="wrap">
+      <p class="eyebrow">Commissions &amp; collaborations</p>
+      <h1 style="margin-top:16px;font-size:clamp(40px,6vw,84px)">Made for clients</h1>
+      <p class="lede">Work made for clients and brands, where every piece had to satisfy an individual request and a brand's standards at the same time.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Goyard · Beverly Hills · 2019 – 2020</p>
+        <h2 style="margin-top:12px">Hand-painted commissions</h2>
+        <p style="margin-top:18px">Bespoke hand-painted designs for luxury handbags, luggage, and leather goods. Below, the storewide holiday bow: from sketches requested by the store manager to a Photoshop mockup for approval to the final painted design.</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:24px">
+          <img src="img/bow_sketch1.jpg" alt="Bow sketch"><img src="img/bow_mock.jpg" alt="Bow mockup"><img src="img/bow_final.jpg" alt="Final painted bow">
+        </div>
+        <p class="cap">Sketch → mockup → final</p>
+      </div>
+      <div class="grid g2">
+        <img src="img/g1.jpg" alt="Goyard commission"><img src="img/g2.jpg" alt="Goyard commission">
+        <img src="img/g3.jpg" alt="Goyard commission"><img src="img/g4.jpg" alt="Goyard commission">
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="eyebrow">Victoria's Secret · Coachella</p>
+          <h2 style="margin-top:12px">Coachella collaboration</h2>
+        </div>
+        <p style="margin-top:8px">Hand-painted denim jackets for Victoria's Secret's Coachella activation, including a live painting booth and a jacket for model Taylor Hill, featured on Victoria's Secret's official Instagram.</p>
+      </div>
+      <div class="grid g4 keep2" style="margin-top:36px;align-items:start">
+        <div><img src="img/vs_wings.jpg" alt="Wing samples"><p class="cap">Samples requested before finalizing the design</p></div>
+        <div><img src="img/vs_booth.jpg" alt="Live painting booth"><p class="cap">Live painting booth at the activation</p></div>
+        <div><img src="img/vs_insta.jpg" alt="Instagram post"><p class="cap">Jackets used for social media marketing</p></div>
+        <div><img src="img/vs_taylor.jpg" alt="Jacket for Taylor Hill"><p class="cap">Hand-painted jacket for Taylor Hill</p></div>
+      </div>
+      <a class="next" href="#about"><span>Next</span><b>About →</b></a>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div class="page" data-page="about">
+  <section class="cs-head">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">About</p>
+        <h1 style="margin-top:16px;font-size:clamp(40px,6vw,84px)">Julia Layton</h1>
+        <p class="serif" style="font-size:24px;margin-top:6px">also known as J.Y. Layton · レイトン珠里亜</p>
+        <div style="margin-top:32px"><img src="img/snapchat.jpg" alt="Julia presenting Sundaze at Snapchat headquarters"><p class="cap">Presenting Sundaze at Snapchat Inc. headquarters, Santa Monica, May 2024</p></div>
+      </div>
+      <div class="stack">
+        <p class="lede">I'm a designer, artist, engineer, and AI creative based in Los Angeles, and native in Japanese and English.</p>
+        <p>I co-founded Sundaze, a wearable heat-therapy brand, and run What They Said, a consumer insights consultancy for CPG and DTC brands. My newest project, Antsy, brings it all together: a product I engineered, a brand world I built, and films and a storefront I made by directing AI.</p>
+        <p>Before that, I painted bespoke commissions for Goyard and worked independently as J.Y. Layton, with work featured in Vogue Italia and exhibited at Luz Art Gallery.</p>
+        <div>
+          <p class="eyebrow" style="margin-top:12px">Education</p>
+          <div class="edu">
+            <div><img src="img/logo_ucsd.png" alt="UC San Diego"><p><b>B.S. Chemical Engineering, Minor in Studio Art</b><span>UC San Diego</span></p></div>
+            <div><img src="img/logo_csm.png" alt="Central Saint Martins"><p><b>Certificate in Advanced Fashion Design</b><span>Central Saint Martins</span></p></div>
+            <div><img src="img/logo_lattc.png" alt="LATTC"><p><b>Associate Degree in Fashion Design</b><span>Los Angeles Trade-Technical College</span></p></div>
+          </div>
+        </div>
+        <p class="muted" style="font-size:14px;margin-top:24px">Full portfolio available on request.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h2 style="margin-top:10px">Let's make<br>something.</h2>
+    </div>
+    <div style="text-align:right">
+      <a class="mail" href="mailto:juliaylayton@gmail.com">juliaylayton@gmail.com</a>
+      <p style="margin-top:12px"><a href="https://linkedin.com/in/juliayukilayton" target="_blank" rel="noopener" class="muted" style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;text-decoration:none">LinkedIn ↗</a></p>
+    </div>
+  </div>
+  <div class="wrap"><small>© 2026 Julia Layton</small></div>
+</footer>
+
+</div>
+
+<div id="ed-help"><button id="ed-help-x" aria-label="Hide tips">Hide tips</button><b>Editing</b>Click any text to rewrite it. Hover a photo to replace, copy, move or delete it. Hover a section for its own tools. Drag a toolbar by its ⠿ handle to move it out of the way; it then stays put, and you click a section or photo to choose what it works on. Double-click the handle to undock it. Use the menu at the top to switch pages. Changes save on their own.</div>
+<div id="ed-bar" role="toolbar" aria-label="Site editor">
+  <button id="ed-mode" aria-pressed="false">Edit</button>
+  <button id="ed-undo" disabled>Undo</button>
+  <button id="ed-save">Save</button>
+  <button id="ed-reset">Reset</button>
+  <button id="ed-export">Export for Vercel</button>
+  <span id="ed-status" role="status">Loading…</span>
+</div>
+<div id="ed-reset-confirm" hidden><p>Go back to the original site? Your current version can still be brought back with Undo until you leave this page.</p><button id="ed-reset-yes" style="background:#B33A3A;color:#fff">Reset</button><button id="ed-reset-no" style="background:#eee">Cancel</button></div>
+<div class="ed-tools" id="ed-imgtools" hidden><span class="ed-grip" title="Drag to move. Double-click to let it follow again.">⠿</span><button data-a="replace">Replace</button><button data-a="dup">Copy</button><button data-a="left">← Move</button><button data-a="right">Move →</button><button data-a="del">Delete</button></div>
+<div class="ed-tools" id="ed-sectools" hidden><span class="ed-grip" title="Drag to move. Double-click to let it follow again.">⠿</span><button data-a="hide">Hide section</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="dup">Copy</button><button data-a="del">Delete</button></div>
+<form class="ed-tools" id="ed-linktools" hidden><input type="url" aria-label="Link address"><button type="submit">Save link</button></form>
+<input type="file" id="ed-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+
+<script id="site-js">
+(function(){
+  var titles={home:'Julia Layton · Designer, Artist, Engineer & AI Builder',antsy:'Antsy · Julia Layton',sundaze:'Sundaze · Julia Layton',studio:'Studio Work · Julia Layton',commissions:'Commissions · Julia Layton',about:'About · Julia Layton'};
+  function route(){
+    var key=(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];
+    var pages=document.querySelectorAll('.page'), found=false;
+    pages.forEach(function(p){var on=p.dataset.page===key;p.classList.toggle('on',on);if(on)found=true;});
+    if(!found){key='home';var h=document.querySelector('[data-page="home"]');if(h)h.classList.add('on');}
+    document.querySelectorAll('nav.main a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+key);});
+    var nav=document.getElementById('nav'),btn=document.querySelector('.menu-btn');
+    if(nav)nav.classList.remove('open'); if(btn)btn.setAttribute('aria-expanded','false');
+    window.scrollTo(0,0); document.title=titles[key]||titles.home;
+  }
+  window.addEventListener('hashchange',route); route();
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.menu-btn'); if(!btn)return;
+    var nav=document.getElementById('nav'); var o=nav.classList.toggle('open'); btn.setAttribute('aria-expanded',o);
+  });
+  window.addEventListener('scroll',function(){var h=document.querySelector('header.site');if(h)h.classList.toggle('scrolled',window.scrollY>8);},{passive:true});
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>{
+const SITE = document.getElementById('site');
+const $ = (s, r = document) => r.querySelector(s);
+const status = $('#ed-status'), modeBtn = $('#ed-mode');
+const TEXT_SEL = 'h1,h2,h3,p,.eyebrow,.cap,dt,dd,.lbl b,.lbl span,.more a,.press span,.num,.next b,.next span,.edu b,.edu span,.tag,.film h3,.foot small';
+let editing = false, db = null, assets = null, downloads = null, saveTimer = null, undo = [], dirty = false;
+const ORIGINAL = SITE.innerHTML;
+
+function setStatus(t){ status.textContent = t; }
+function cleanHTML(root){
+  const c = root.cloneNode(true);
+  c.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+  c.querySelectorAll('.ed-sel,.ed-target').forEach(e => e.classList.remove('ed-sel','ed-target'));
+  c.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  return c;
+}
+function snapshot(){ undo.push(cleanHTML(SITE).innerHTML); if (undo.length > 40) undo.shift(); $('#ed-undo').disabled = false; }
+function route(){ window.dispatchEvent(new HashChangeEvent('hashchange')); }
+
+function applyMode(){
+  document.body.classList.toggle('ed-on', editing);
+  SITE.querySelectorAll(TEXT_SEL).forEach(el => { if (editing) el.setAttribute('contenteditable', 'true'); else el.removeAttribute('contenteditable'); });
+  modeBtn.textContent = editing ? 'Done editing' : 'Edit';
+  modeBtn.setAttribute('aria-pressed', editing);
+  hideTools();
+}
+const ORIG_HEADER = SITE.querySelector('header.site').outerHTML;
+function restore(html){ SITE.innerHTML = html; const h = SITE.querySelector('header.site'); if (h && !h.querySelector('.brand img[src="img/logo.png"]')) h.outerHTML = ORIG_HEADER; applyMode(); route(); }
+
+function queueSave(){
+  dirty = true; setStatus('Unsaved changes…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200);
+}
+async function save(){
+  clearTimeout(saveTimer);
+  const html = cleanHTML(SITE).innerHTML;
+  if (!db){ try { localStorage.setItem('jyl-site', html); setStatus('Saved in this browser'); dirty = false; } catch(e){ setStatus('Could not save'); } return; }
+  try { await db.doc('site/current').set({ html, updatedAt: Date.now() }); dirty = false; setStatus('Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})); }
+  catch(e){ setStatus('Save failed, try again'); }
+}
+
+/* ---------- floating tools ---------- */
+const imgTools = $('#ed-imgtools'), secTools = $('#ed-sectools'), linkTools = $('#ed-linktools');
+let curImg = null, curSec = null, curLink = null;
+function place(tool, el, corner){
+  if (tool.dataset.pinned) return;
+  const r = el.getBoundingClientRect();
+  tool.style.top = (window.scrollY + Math.max(r.top, 76) + 8) + 'px';
+  tool.style.left = corner === 'right' ? (window.scrollX + r.right - tool.offsetWidth - 8) + 'px' : (window.scrollX + r.left + 8) + 'px';
+}
+function hideTools(){ [imgTools, secTools, linkTools].forEach(t => { if (!t.dataset.pinned || !editing) { t.hidden = true; } }); if (!editing) [imgTools, secTools].forEach(t => delete t.dataset.pinned); }
+SITE.addEventListener('mouseover', e => {
+  if (!editing) return;
+  const img = e.target.closest('img'); const sec = e.target.closest('section'); const a = e.target.closest('a[href]');
+  if (img && img !== curImg && !imgTools.dataset.pinned) target('img', img);
+  if (sec && sec !== curSec && !secTools.dataset.pinned) target('sec', sec);
+  if (a && !a.closest('header') && /^https?:/.test(a.getAttribute('href'))){ curLink = a; linkTools.hidden = false; const r = a.getBoundingClientRect(); linkTools.style.top = (scrollY + r.bottom + 4) + 'px'; linkTools.style.left = (scrollX + r.left) + 'px'; linkTools.querySelector('input').value = a.getAttribute('href'); }
+});
+function target(kind, el){
+  if (kind === 'img'){ if (curImg) curImg.classList.remove('ed-target'); curImg = el; el.classList.add('ed-target'); imgTools.hidden = false; place(imgTools, el, 'left'); }
+  else { if (curSec) curSec.classList.remove('ed-target'); curSec = el; el.classList.add('ed-target'); secTools.hidden = false; secTools.querySelector('[data-a=hide]').textContent = el.dataset.hidden ? 'Show section' : 'Hide section'; place(secTools, el, 'right'); }
+}
+SITE.addEventListener('click', e => {
+  if (!editing) return;
+  const ci = e.target.closest('img'), cs = e.target.closest('section');
+  if (ci && imgTools.dataset.pinned) target('img', ci);
+  if (cs && secTools.dataset.pinned) target('sec', cs);
+  const a = e.target.closest('a'); if (a && !a.closest('header.site')) e.preventDefault();
+});
+SITE.addEventListener('input', () => { queueSave(); });
+SITE.addEventListener('focusin', e => { if (editing && e.target.isContentEditable) snapshot(); });
+document.addEventListener('paste', e => {
+  if (!editing || !e.target.isContentEditable) return;
+  e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+});
+
+const fileIn = $('#ed-file');
+imgTools.addEventListener('click', e => {
+  const act = e.target.dataset.a; if (!act || !curImg) return;
+  let box = curImg; while (box.parentElement && box.parentElement !== SITE && !box.parentElement.matches('.grid,.stack,.tiles')) box = box.parentElement; if (!box.parentElement || box.parentElement === SITE) box = curImg;
+  if (act === 'replace'){ fileIn.click(); return; }
+  snapshot();
+  if (act === 'dup'){ box.after(box.cloneNode(true)); }
+  if (act === 'left' && box.previousElementSibling){ box.previousElementSibling.before(box); }
+  if (act === 'right' && box.nextElementSibling){ box.nextElementSibling.after(box); }
+  if (act === 'del'){ box.remove(); curImg = null; imgTools.hidden = true; }
+  applyMode(); queueSave();
+});
+fileIn.addEventListener('change', async () => {
+  const f = fileIn.files[0]; fileIn.value = ''; if (!f || !curImg) return;
+  const target = curImg; snapshot(); setStatus('Uploading image…');
+  try {
+    if (assets){ const r = await assets.upload(f); target.src = r.url; target.dataset.up = r.id; }
+    else { target.src = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); }); }
+    target.alt = target.alt || f.name.replace(/\.[^.]+$/, '');
+    queueSave();
+  } catch(e){ setStatus('Upload failed: ' + (e.message || 'try a smaller image')); }
+});
+secTools.addEventListener('click', e => {
+  const act = e.target.dataset.a; if (!act || !curSec) return;
+  snapshot();
+  if (act === 'hide'){ if (curSec.dataset.hidden) delete curSec.dataset.hidden; else curSec.dataset.hidden = '1'; }
+  if (act === 'dup'){ curSec.after(curSec.cloneNode(true)); }
+  if (act === 'up' && curSec.previousElementSibling){ curSec.previousElementSibling.before(curSec); }
+  if (act === 'down' && curSec.nextElementSibling){ curSec.nextElementSibling.after(curSec); }
+  if (act === 'del'){ curSec.remove(); curSec = null; secTools.hidden = true; }
+  applyMode(); queueSave();
+});
+linkTools.addEventListener('submit', e => {
+  e.preventDefault(); const v = linkTools.querySelector('input').value.trim();
+  if (curLink && /^https?:\/\//.test(v)){ snapshot(); curLink.setAttribute('href', v); queueSave(); linkTools.hidden = true; }
+  else setStatus('Links must start with https://');
+});
+
+/* drag the floating tools out of the way; they then stay put on screen */
+document.querySelectorAll('.ed-grip').forEach(g => {
+  const tool = g.parentElement;
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const r = tool.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    tool.dataset.pinned = '1'; tool.style.left = r.left + 'px'; tool.style.top = r.top + 'px'; g.style.cursor = 'grabbing';
+    const move = ev => {
+      const x = Math.min(Math.max(ev.clientX - dx, 4), innerWidth - tool.offsetWidth - 4);
+      const y = Math.min(Math.max(ev.clientY - dy, 4), innerHeight - tool.offsetHeight - 4);
+      tool.style.left = x + 'px'; tool.style.top = y + 'px';
+    };
+    const up = () => { g.style.cursor = ''; g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up);
+  });
+  g.addEventListener('dblclick', () => { delete tool.dataset.pinned; tool.hidden = true; });
+});
+
+/* ---------- toolbar ---------- */
+document.getElementById('ed-help-x').addEventListener('click', () => { document.body.classList.add('ed-nohelp'); try { localStorage.setItem('jyl-nohelp','1'); } catch(e){} });
+try { if (localStorage.getItem('jyl-nohelp')) document.body.classList.add('ed-nohelp'); } catch(e){}
+modeBtn.addEventListener('click', () => { editing = !editing; applyMode(); if (!editing && dirty) save(); });
+$('#ed-undo').addEventListener('click', () => { const h = undo.pop(); if (h != null){ restore(h); queueSave(); } $('#ed-undo').disabled = !undo.length; });
+$('#ed-save').addEventListener('click', save);
+const resetBox = $('#ed-reset-confirm');
+$('#ed-reset').addEventListener('click', () => { resetBox.hidden = !resetBox.hidden; });
+$('#ed-reset-no').addEventListener('click', () => { resetBox.hidden = true; });
+$('#ed-reset-yes').addEventListener('click', () => { snapshot(); restore(ORIGINAL); resetBox.hidden = true; save(); });
+
+/* ---------- export ---------- */
+$('#ed-export').addEventListener('click', async () => {
+  if (!downloads){ setStatus('Downloading isn\'t available in this view. Open the page on claude.ai in a browser.'); return; }
+  if (!window.JSZip){ setStatus('Still loading the zip tool, try again in a moment'); return; }
+  setStatus('Building zip…');
+  try {
+    const zip = new JSZip(), img = zip.folder('img');
+    const c = cleanHTML(SITE);
+    c.querySelectorAll('[data-hidden]').forEach(e => e.remove());
+    let n = 0; const seen = new Map();
+    for (const im of c.querySelectorAll('img')){
+      const src = im.getAttribute('src') || '';
+      if (seen.has(src)){ im.setAttribute('src', seen.get(src)); continue; }
+      let name;
+      if (src.startsWith('img/')) name = src.slice(4);
+      else { const ext = (await (await fetch(src, {method:'HEAD'})).headers.get('content-type') || 'image/jpeg').split('/')[1].replace('jpeg','jpg').replace('svg+xml','svg'); name = 'upload-' + (++n) + '-' + Date.now().toString(36) + '.' + ext; }
+      const blob = await (await fetch(src)).blob();
+      img.file(name, blob);
+      const out = 'img/' + name; seen.set(src, out); im.setAttribute('src', out); im.removeAttribute('data-up');
+    }
+    c.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+    const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + $('#site-head').textContent.trim() + '\n<style>' + $('#site-css').textContent + '</style>\n</head>\n<body>\n' + c.innerHTML.trim() + '\n<script>' + $('#site-js').textContent + '<\/script>\n</body>\n</html>\n';
+    zip.file('index.html', html);
+    zip.file('vercel.json', "{\n  \"cleanUrls\": true,\n  \"redirects\": [\n    {\n      \"source\": \"/selectworks\",\n      \"destination\": \"/#studio\",\n      \"permanent\": true\n    }\n  ],\n  \"headers\": [\n    {\n      \"source\": \"/img/(.*)\",\n      \"headers\": [\n        {\n          \"key\": \"Cache-Control\",\n          \"value\": \"public, max-age=604800\"\n        }\n      ]\n    }\n  ]\n}\n");
+    for (const f of ['favicon.png','apple-touch-icon.png']){ try { img.file(f, await (await fetch('img/'+f)).blob()); } catch(e){} }
+    const blob = await zip.generateAsync({type:'blob'});
+    await downloads.save({ filename: 'JYLayton_site.zip', data: blob });
+    setStatus('Exported. Give the zip to Claude Code to publish.');
+  } catch(e){ setStatus(e && e.code === 'declined' ? 'Export cancelled' : 'Export failed: ' + (e.message || e.code || 'unknown')); }
+});
+
+/* ---------- start ---------- */
+(async () => {
+  try { const local = localStorage.getItem('jyl-site'); if (local) restore(local); } catch(e){}
+  const use = n => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  setStatus('Ready');
+  [db, assets, downloads] = await Promise.all([use('db'), use('assets'), use('downloads')]);
+  if (!downloads) $('#ed-export').title = 'Open on claude.ai in a browser to export';
+  if (db){
+    try {
+      const t = setTimeout(() => setStatus('Still loading your saved version…'), 10000);
+      const snap = await db.doc('site/current').get(); clearTimeout(t);
+      const d = snap && (typeof snap.data === 'function' ? snap.data() : (snap.data || snap));
+      if (d && d.html){ restore(d.html); setStatus('Loaded your saved version'); } else setStatus('Ready');
+    } catch(e){ setStatus('Ready (saved version could not load)'); }
+  } else setStatus('Ready');
+})();
+}
+</script>
+</body>
+</html>

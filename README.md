@@ -1,17 +1,13 @@
 # jylayton.com
 
-Static rebuild of jylayton.com (previously on Squarespace). Plain HTML/CSS, no build step.
+Julia Layton's portfolio. Plain HTML/CSS, no build step, hosted on Vercel.
 
-- `index.html` – home (about, select works, contact)
-- `selectworks.html` – served at `/selectworks`
-- `css/style.css`, `images/`
-- `vercel.json` – clean URLs (`/selectworks` without `.html`)
+- `index.html` – the whole site. Sections (Home, Antsy, Sundaze, Studio Work, Commissions, About) are shown by the `#` in the address, e.g. jylayton.com/#antsy
+- `img/` – all images
+- `vercel.json` – clean URLs, and a redirect from the old `/selectworks` page to `/#studio`
 
 ## Preview locally
     python3 -m http.server 8000
 
-## Deploy to Vercel
-    npx vercel        # preview
-    npx vercel --prod # production
-Or push to GitHub and import the repo at vercel.com/new (Framework preset: "Other", no build command).
-Then add jylayton.com under Project → Settings → Domains and update DNS at your registrar.
+## Deploy
+    npx vercel --prod

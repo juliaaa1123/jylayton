@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website editor · jylayton.com</title>
-<meta name="claude:search" content="A private visual editor for a personal portfolio website. Click text to rewrite it, swap or reorder photos, hide or duplicate sections, then export the finished site as a zip for hosting. Works like a simple website builder or CMS with live preview.">
+<meta name="claude:search" content="A private visual editor for a personal portfolio website. Click text to rewrite it, swap or reorder photos, hide or duplicate sections, then publish the changes to the live website with one click. Works like a simple website builder or CMS with live preview.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -634,6 +634,16 @@ function applyMode(){
 const ORIG_HEADER = SITE.querySelector('header.site').outerHTML;
 function restore(html){ SITE.innerHTML = html; const h = SITE.querySelector('header.site'); if (h && !h.querySelector('.brand img[src="img/logo.png"]')) h.outerHTML = ORIG_HEADER; applyMode(); route(); }
 
+/* lastSeen = updatedAt of the newest saved version this window knows about.
+   stale = another window saved something newer while this one had unsaved edits;
+   saving is then blocked so an old window can't overwrite newer work. */
+let lastSeen = 0, stale = false;
+function onRemote(d){
+  if (!d || !d.html || !(d.updatedAt > lastSeen)) return;
+  lastSeen = d.updatedAt;
+  if (dirty){ stale = true; clearTimeout(saveTimer); setStatus('A newer version was saved in another window. Reload this page to get it.'); return; }
+  restore(d.html); setStatus('Updated to the latest saved version');
+}
 function queueSave(){
   dirty = true; setStatus('Unsaved changes…');
   clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200);
@@ -642,7 +652,9 @@ async function save(){
   clearTimeout(saveTimer);
   const html = cleanHTML(SITE).innerHTML;
   if (!db){ try { localStorage.setItem('jyl-site', html); setStatus('Saved in this browser'); dirty = false; } catch(e){ setStatus('Could not save'); } return; }
-  try { await db.doc('site/current').set({ html, updatedAt: Date.now() }); dirty = false; setStatus('Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})); }
+  if (stale){ setStatus('Not saved: a newer version was saved in another window. Reload this page to get it.'); return; }
+  const stamp = Date.now(); lastSeen = stamp;
+  try { await db.doc('site/current').set({ html, updatedAt: stamp }); dirty = false; setStatus('Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})); }
   catch(e){ setStatus('Save failed, try again'); }
 }
 
@@ -812,7 +824,8 @@ pubBtn.addEventListener('click', async () => {
       const t = setTimeout(() => setStatus('Still loading your saved version…'), 10000);
       const snap = await db.doc('site/current').get(); clearTimeout(t);
       const d = snap && (typeof snap.data === 'function' ? snap.data() : (snap.data || snap));
-      if (d && d.html){ restore(d.html); setStatus('Loaded your saved version'); } else setStatus('Ready');
+      if (d && d.html){ restore(d.html); lastSeen = d.updatedAt || 0; setStatus('Loaded your saved version'); } else setStatus('Ready');
+      db.doc('site/current').onSnapshot(sn => { try { onRemote(sn && sn.exists ? sn.data() : null); } catch(e){} }, () => {});
     } catch(e){ setStatus('Ready (saved version could not load)'); }
   } else setStatus('Ready');
 })();

@@ -27,6 +27,10 @@ Julia Layton's portfolio site. Plain HTML/CSS/JS, no build step. The owner is no
 ## Julia publishes from the editor (the Publish button)
 The editor's **Publish** button saves her edits, sets the database doc `site/publish` to `{status: "requested", requestedAt}`, and fires the scheduled task "Publish jylayton.com from the editor" (trigger `trig_01G4LCnD2xvRLA4iMPHY3pqi`), which starts a fresh cloud session with the instructions below. Clicking Publish is her go-ahead to deploy: the session needs no further approval.
 
+The scheduled task must list `juliaaa1123/jylayton` among its repositories (set in the scheduled task's settings on claude.ai). Without it, the fired session can clone but GitHub refuses its push.
+
+The editor won't let an old browser tab overwrite a newer saved version: an idle tab loads the newer one, and a tab with unsaved edits stops saving and asks her to reload.
+
 The publishing session:
 1. Set `site/publish` to `{status: "publishing", startedAt}` (read it first, pin `if_version`).
 2. Attach and clone the repo: `add_repo` (`juliaaa1123/jylayton`, push access), then `git clone https://github.com/juliaaa1123/jylayton`.

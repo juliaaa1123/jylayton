@@ -169,7 +169,9 @@ body{padding-bottom:84px}
 #ed-bar button:disabled{opacity:.4;cursor:default}
 #ed-bar #ed-mode{background:#2f6fdf}
 #ed-bar #ed-mode[aria-pressed=true]{background:#fff;color:#111}
-#ed-bar #ed-export{background:#B33A3A}
+#ed-bar #ed-publish{background:#B33A3A}
+#ed-pub{color:#fff;padding:0 6px;font-size:12.5px;max-width:340px;line-height:1.35}
+#ed-pub:empty{display:none}
 #ed-status{color:#bdbdb6;padding:0 10px;min-width:150px;font-size:12.5px}
 #ed-reset-confirm{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:101;background:#fff;color:#111;border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px var(--sans);max-width:340px}
 #ed-reset-confirm p{margin-bottom:12px}
@@ -566,14 +568,15 @@ body.ed-on:not(.ed-nohelp) #ed-help{display:block}
 
 </div>
 
-<div id="ed-help"><button id="ed-help-x" aria-label="Hide tips">Hide tips</button><b>Editing</b>Click any text to rewrite it. Hover a photo to replace, copy, move or delete it. Hover a section for its own tools. Drag a toolbar by its ⠿ handle to move it out of the way; it then stays put, and you click a section or photo to choose what it works on. Double-click the handle to undock it. Use the menu at the top to switch pages. Changes save on their own.</div>
+<div id="ed-help"><button id="ed-help-x" aria-label="Hide tips">Hide tips</button><b>Editing</b>Click any text to rewrite it. Hover a photo to replace, copy, move or delete it. Hover a section for its own tools. Drag a toolbar by its ⠿ handle to move it out of the way; it then stays put, and you click a section or photo to choose what it works on. Double-click the handle to undock it. Use the menu at the top to switch pages. Changes save on their own. When you're happy, click Publish to put them on jylayton.com.</div>
 <div id="ed-bar" role="toolbar" aria-label="Site editor">
   <button id="ed-mode" aria-pressed="false">Edit</button>
   <button id="ed-undo" disabled>Undo</button>
   <button id="ed-save">Save</button>
   <button id="ed-reset">Reset</button>
-  <button id="ed-export">Export for Vercel</button>
+  <button id="ed-publish">Publish</button>
   <span id="ed-status" role="status">Loading…</span>
+  <span id="ed-pub" role="status" aria-live="polite"></span>
 </div>
 <div id="ed-reset-confirm" hidden><p>Go back to the original site? Your current version can still be brought back with Undo until you leave this page.</p><button id="ed-reset-yes" style="background:#B33A3A;color:#fff">Reset</button><button id="ed-reset-no" style="background:#eee">Cancel</button></div>
 <div class="ed-tools" id="ed-imgtools" hidden><span class="ed-grip" title="Drag to move. Double-click to let it follow again.">⠿</span><button data-a="replace">Replace</button><button data-a="dup">Copy</button><button data-a="left">← Move</button><button data-a="right">Move →</button><button data-a="del">Delete</button></div>
@@ -602,13 +605,12 @@ body.ed-on:not(.ed-nohelp) #ed-help{display:block}
   window.addEventListener('scroll',function(){var h=document.querySelector('header.site');if(h)h.classList.toggle('scrolled',window.scrollY>8);},{passive:true});
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>{
 const SITE = document.getElementById('site');
 const $ = (s, r = document) => r.querySelector(s);
 const status = $('#ed-status'), modeBtn = $('#ed-mode');
 const TEXT_SEL = 'h1,h2,h3,p,.eyebrow,.cap,dt,dd,.lbl b,.lbl span,.more a,.press span,.num,.next b,.next span,.edu b,.edu span,.tag,.film h3,.foot small';
-let editing = false, db = null, assets = null, downloads = null, saveTimer = null, undo = [], dirty = false;
+let editing = false, db = null, assets = null, mcp = null, saveTimer = null, undo = [], dirty = false;
 const ORIGINAL = SITE.innerHTML;
 
 function setStatus(t){ status.textContent = t; }
@@ -746,35 +748,55 @@ $('#ed-reset').addEventListener('click', () => { resetBox.hidden = !resetBox.hid
 $('#ed-reset-no').addEventListener('click', () => { resetBox.hidden = true; });
 $('#ed-reset-yes').addEventListener('click', () => { snapshot(); restore(ORIGINAL); resetBox.hidden = true; save(); });
 
-/* ---------- export ---------- */
-$('#ed-export').addEventListener('click', async () => {
-  if (!downloads){ setStatus('Downloading isn\'t available in this view. Open the page on claude.ai in a browser.'); return; }
-  if (!window.JSZip){ setStatus('Still loading the zip tool, try again in a moment'); return; }
-  setStatus('Building zip…');
+/* ---------- publish ---------- */
+/* Publish saves the edits, then starts the "Publish jylayton.com from the editor"
+   scheduled task through the Claude Code Remote connector. That task's Claude session
+   publishes the saved version to jylayton.com and reports back in site/publish. */
+const PUBLISH_TASK = 'trig_01G4LCnD2xvRLA4iMPHY3pqi';
+const pubBtn = $('#ed-publish'), pubNote = $('#ed-pub');
+function setPub(t){ pubNote.textContent = t; }
+function clock(ms){ return ms ? new Date(ms).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : ''; }
+function renderPub(d){
+  if (!d || !d.status){ pubBtn.disabled = false; setPub(''); return; }
+  const busy = d.status === 'requested' || d.status === 'publishing';
+  const since = d.startedAt || d.requestedAt || 0;
+  if (busy && Date.now() - since > 30 * 60 * 1000){ pubBtn.disabled = false; setPub('The last publish didn\'t finish. Click Publish to try again.'); return; }
+  pubBtn.disabled = busy;
+  if (d.status === 'requested') setPub('Publish started ' + clock(d.requestedAt) + '. This takes a few minutes; you can keep this page open or close it.');
+  else if (d.status === 'publishing') setPub('Publishing to jylayton.com…');
+  else if (d.status === 'live') setPub(d.note ? String(d.note) : 'Live on jylayton.com since ' + clock(d.finishedAt));
+  else if (d.status === 'failed') setPub('Publish didn\'t go through: ' + String(d.error || 'unknown reason') + ' Your edits are still saved here.');
+  else setPub('');
+}
+pubBtn.addEventListener('click', async () => {
+  if (!db){ setPub('Publishing works when this page is open on claude.ai.'); return; }
+  if (!mcp){ setPub('Publishing isn\'t available in this view. Open the editor on claude.ai.'); return; }
+  if (editing){ editing = false; applyMode(); }
+  pubBtn.disabled = true; setPub('Saving…');
+  await save();
+  if (dirty){ pubBtn.disabled = false; setPub('Your edits couldn\'t be saved, so nothing was published. Try again.'); return; }
+  try { await db.doc('site/publish').set({ status: 'requested', requestedAt: Date.now() }); }
+  catch(e){ pubBtn.disabled = false; setPub('Couldn\'t start publishing. Try again.'); return; }
+  setPub('Starting…');
   try {
-    const zip = new JSZip(), img = zip.folder('img');
-    const c = cleanHTML(SITE);
-    c.querySelectorAll('[data-hidden]').forEach(e => e.remove());
-    let n = 0; const seen = new Map();
-    for (const im of c.querySelectorAll('img')){
-      const src = im.getAttribute('src') || '';
-      if (seen.has(src)){ im.setAttribute('src', seen.get(src)); continue; }
-      let name;
-      if (src.startsWith('img/')) name = src.slice(4);
-      else { const ext = (await (await fetch(src, {method:'HEAD'})).headers.get('content-type') || 'image/jpeg').split('/')[1].replace('jpeg','jpg').replace('svg+xml','svg'); name = 'upload-' + (++n) + '-' + Date.now().toString(36) + '.' + ext; }
-      const blob = await (await fetch(src)).blob();
-      img.file(name, blob);
-      const out = 'img/' + name; seen.set(src, out); im.setAttribute('src', out); im.removeAttribute('data-up');
+    await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: PUBLISH_TASK, text: 'Publish requested from the editor.' });
+    if (pubNote.textContent === 'Starting…') setPub('Publish started. This takes a few minutes; you can keep this page open or close it.');
+  } catch(e){
+    const c = e && e.code;
+    if (c === 'server_unavailable' || c === 'upstream_error' || c === 'cancelled'){
+      pubBtn.disabled = false;
+      setPub('Couldn\'t confirm that publishing started. If this doesn\'t change to "Publishing…" within a few minutes, click Publish again.');
+      return;
     }
-    c.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
-    const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + $('#site-head').textContent.trim() + '\n<style>' + $('#site-css').textContent + '</style>\n</head>\n<body>\n' + c.innerHTML.trim() + '\n<script>' + $('#site-js').textContent + '<\/script>\n</body>\n</html>\n';
-    zip.file('index.html', html);
-    zip.file('vercel.json', "{\n  \"cleanUrls\": true,\n  \"redirects\": [\n    {\n      \"source\": \"/selectworks\",\n      \"destination\": \"/#studio\",\n      \"permanent\": true\n    }\n  ],\n  \"headers\": [\n    {\n      \"source\": \"/img/(.*)\",\n      \"headers\": [\n        {\n          \"key\": \"Cache-Control\",\n          \"value\": \"public, max-age=604800\"\n        }\n      ]\n    }\n  ]\n}\n");
-    for (const f of ['favicon.png','apple-touch-icon.png']){ try { img.file(f, await (await fetch('img/'+f)).blob()); } catch(e){} }
-    const blob = await zip.generateAsync({type:'blob'});
-    await downloads.save({ filename: 'JYLayton_site.zip', data: blob });
-    setStatus('Exported. Give the zip to Claude Code to publish.');
-  } catch(e){ setStatus(e && e.code === 'declined' ? 'Export cancelled' : 'Export failed: ' + (e.message || e.code || 'unknown')); }
+    const msg = c === 'server_not_connected' ? 'Add the "Claude Code Remote" connector in claude.ai Settings → Connectors, then click Publish again.'
+      : c === 'needs_reauth' ? 'Reconnect "Claude Code Remote" in claude.ai Settings → Connectors, then click Publish again.'
+      : (c === 'not_in_manifest' || c === 'approval_required') ? 'Publishing needs your permission: click Publish again and choose Allow.'
+      : c === 'selection_required' ? 'Choose which "Claude Code Remote" connection to use when claude.ai asks, then click Publish again.'
+      : c === 'blocked_by_policy' ? 'Publishing from the editor isn\'t available for this account. Ask Claude to publish instead.'
+      : c === 'tool_error' ? 'The publishing task couldn\'t start. Ask Claude to check the "Publish jylayton.com from the editor" scheduled task.'
+      : 'Publishing couldn\'t start' + (c ? ' (' + c + ')' : '') + '.';
+    try { await db.doc('site/publish').set({ status: 'failed', error: msg, finishedAt: Date.now() }); } catch(_){ setPub('Publish didn\'t go through: ' + msg); pubBtn.disabled = false; }
+  }
 });
 
 /* ---------- start ---------- */
@@ -782,8 +804,9 @@ $('#ed-export').addEventListener('click', async () => {
   try { const local = localStorage.getItem('jyl-site'); if (local) restore(local); } catch(e){}
   const use = n => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
   setStatus('Ready');
-  [db, assets, downloads] = await Promise.all([use('db'), use('assets'), use('downloads')]);
-  if (!downloads) $('#ed-export').title = 'Open on claude.ai in a browser to export';
+  [db, assets, mcp] = await Promise.all([use('db'), use('assets'), use('mcp')]);
+  if (db){ try { db.doc('site/publish').onSnapshot(snap => renderPub(snap && snap.exists ? snap.data() : null), () => {}); } catch(e){} }
+  else setPub('Open the editor on claude.ai to publish.');
   if (db){
     try {
       const t = setTimeout(() => setStatus('Still loading your saved version…'), 10000);

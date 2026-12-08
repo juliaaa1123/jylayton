@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the live site (index.html + vercel.json) into the visual editor (editor/index.html).
+"""Copy the live site (index.html) into the visual editor (editor/index.html).
 
 Run after any change to index.html, so the editor's built-in version
 (what its Reset button returns to) matches the live site.
@@ -36,10 +36,9 @@ ed = put(r'(<style id="site-css">\n).*?(\n</style>)', css.strip("\n"), ed, "styl
 ed = put(r'(<div id="site">\n\n).*?(\n\n</div>\n\n<div id="ed-help")', body, ed, "page body")
 ed = put(r'(<script id="site-js">\n).*?(\n</script>)', js.strip("\n"), ed, "page script")
 
+# Older editors exported a zip with vercel.json inside; keep it current if that code is present.
 vercel = json.dumps(json.loads((root / "vercel.json").read_text()), indent=2) + "\n"
-ed, n = re.subn(r"zip\.file\('vercel\.json', .*?\);", lambda m: "zip.file('vercel.json', " + json.dumps(vercel) + ");", ed, count=1)
-if n != 1:
-    sys.exit("Could not find the vercel.json export line in editor/index.html")
+ed = re.sub(r"zip\.file\('vercel\.json', .*?\);", lambda m: "zip.file('vercel.json', " + json.dumps(vercel) + ");", ed, count=1)
 
 ed_path.write_text(ed, encoding="utf-8")
 print("editor/index.html now matches index.html")

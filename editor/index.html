@@ -764,7 +764,7 @@ $('#ed-reset-yes').addEventListener('click', () => { snapshot(); restore(ORIGINA
 /* Publish saves the edits, then starts the "Publish jylayton.com from the editor"
    scheduled task through the Claude Code Remote connector. That task's Claude session
    publishes the saved version to jylayton.com and reports back in site/publish. */
-const PUBLISH_TASK = 'trig_01G4LCnD2xvRLA4iMPHY3pqi';
+const PUBLISH_TASK = 'trig_01PwZP6fpS7f1hSEZZCAZSgo';
 const pubBtn = $('#ed-publish'), pubNote = $('#ed-pub');
 function setPub(t){ pubNote.textContent = t; }
 function clock(ms){ return ms ? new Date(ms).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : ''; }

@@ -25,9 +25,7 @@ Julia Layton's portfolio site. Plain HTML/CSS/JS, no build step. The owner is no
 8. Confirm https://jylayton.com serves the change.
 
 ## Julia publishes from the editor (the Publish button)
-The editor's **Publish** button saves her edits, sets the database doc `site/publish` to `{status: "requested", requestedAt}`, and fires the scheduled task "Publish jylayton.com from the editor" (trigger `trig_01G4LCnD2xvRLA4iMPHY3pqi`), which starts a fresh cloud session with the instructions below. Clicking Publish is her go-ahead to deploy: the session needs no further approval.
-
-The scheduled task must list `juliaaa1123/jylayton` among its repositories (set in the scheduled task's settings on claude.ai). Without it, the fired session can clone but GitHub refuses its push.
+The editor's **Publish** button saves her edits, sets the database doc `site/publish` to `{status: "requested", requestedAt}`, and fires the scheduled task "Publish jylayton.com from the editor" (trigger `trig_01PwZP6fpS7f1hSEZZCAZSgo`), which sends a message into Julia's main Claude Code session (session_013EJEtSgS1mkkeu8MiVk8xt, which has push access to the repo) asking it to follow the instructions below. (A scheduled task that starts a fresh session each time can't be given GitHub push access from Claude's tools, so it isn't used.) Clicking Publish is her go-ahead to deploy: the session needs no further approval.
 
 The editor won't let an old browser tab overwrite a newer saved version: an idle tab loads the newer one, and a tab with unsaved edits stops saving and asks her to reload.
 
